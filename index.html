@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أداة حذف محادثات Discord</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <i class="fab fa-discord header-icon"></i>
+            <h1>أداة حذف محادثات Discord</h1>
+            <p>احذف المحادثات الخاصة باستخدام توكن الحساب</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <div class="input-group">
+                    <label for="userToken">
+                        <i class="fas fa-key"></i>
+                        توكن الحساب (User Token)
+                    </label>
+                    <input 
+                        type="password" 
+                        id="userToken" 
+                        placeholder="أدخل توكن Discord الخاص بك..."
+                        dir="ltr"
+                    >
+                    <small class="help-text">لا تشارك هذا التوكن مع أي شخص!</small>
+                </div>
+
+                <div class="input-group">
+                    <label for="userId">
+                        <i class="fas fa-user"></i>
+                        معرف المستخدم (User ID)
+                    </label>
+                    <input 
+                        type="text" 
+                        id="userId" 
+                        placeholder="أدخل معرف المستخدم الذي تريد حذف المحادثة معه..."
+                        dir="ltr"
+                    >
+                </div>
+
+                <div class="input-group">
+                    <label for="chatType">
+                        <i class="fas fa-comments"></i>
+                        نوع المحادثة
+                    </label>
+                    <select id="chatType">
+                        <option value="dm">رسالة خاصة (DM)</option>
+                        <option value="group">مجموعة خاصة</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="reason">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        سبب الحذف (اختياري)
+                    </label>
+                    <textarea 
+                        id="reason" 
+                        placeholder="اكتب سبب حذف المحادثة..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <button id="deleteBtn" class="delete-btn">
+                    <i class="fas fa-trash"></i>
+                    حذف المحادثة
+                </button>
+            </div>
+
+            <div class="info-section">
+                <div class="info-card">
+                    <i class="fas fa-info-circle"></i>
+                    <h3>كيفية الحصول على التوكن</h3>
+                    <ol>
+                        <li>افتح Discord في المتصفح</li>
+                        <li>اضغط F12 لفتح أدوات المطور</li>
+                        <li>اذهب إلى تبويب Network</li>
+                        <li>اكتب رسالة في أي محادثة</li>
+                        <li>ابحث عن طلب "messages"</li>
+                        <li>انظر إلى "Authorization" في Headers</li>
+                        <li>انسخ القيمة (تبدأ بـ "Bot" أو "User")</li>
+                    </ol>
+                </div>
+
+                <div class="warning-card">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>تحذير مهم</h3>
+                    <p>⚠️ لا تشارك توكن الحساب مع أي شخص!</p>
+                    <p>⚠️ هذا الإجراء لا يمكن التراجع عنه</p>
+                    <p>⚠️ استخدم هذه الأداة بحذر شديد</p>
+                </div>
+
+                <div class="discord-info">
+                    <i class="fab fa-discord"></i>
+                    <h3>معلومات Discord</h3>
+                    <p>هذه الأداة تستخدم Discord API لحذف المحادثات الخاصة. تأكد من أن لديك الصلاحيات المناسبة.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>تم إنشاء هذه الأداة لحذف محادثات Discord بأمان</p>
+            <p class="disclaimer">هذه أداة تعليمية، استخدمها على مسؤوليتك الخاصة</p>
+        </div>
+    </div>
+
+    <!-- Modal for confirmation -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-exclamation-triangle warning-icon"></i>
+                <h2>تأكيد الحذف</h2>
+            </div>
+            <div class="modal-body">
+                <p>هل أنت متأكد من أنك تريد حذف المحادثة مع المستخدم:</p>
+                <div class="user-info">
+                    <strong id="modalUserId"></strong>
+                </div>
+                <p><strong>نوع المحادثة:</strong> <span id="modalChatType"></span></p>
+                <p class="warning-text">⚠️ هذا الإجراء لا يمكن التراجع عنه!</p>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelBtn" class="btn-secondary">إلغاء</button>
+                <button id="confirmDeleteBtn" class="btn-danger">تأكيد الحذف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content success-modal">
+            <div class="modal-header">
+                <i class="fas fa-check-circle success-icon"></i>
+                <h2>تم الحذف بنجاح</h2>
+            </div>
+            <div class="modal-body">
+                <p>تم حذف المحادثة مع المستخدم بنجاح.</p>
+                <div class="deletion-details">
+                    <p><strong>معرف المستخدم:</strong> <span id="successUserId"></span></p>
+                    <p><strong>نوع المحادثة:</strong> <span id="successChatType"></span></p>
+                    <p><strong>وقت الحذف:</strong> <span id="deletionTime"></span></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="closeSuccessBtn" class="btn-primary">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal">
+        <div class="modal-content error-modal">
+            <div class="modal-header">
+                <i class="fas fa-times-circle error-icon"></i>
+                <h2>حدث خطأ</h2>
+            </div>
+            <div class="modal-body">
+                <p id="errorMessage">حدث خطأ أثناء محاولة حذف المحادثة.</p>
+            </div>
+            <div class="modal-footer">
+                <button id="closeErrorBtn" class="btn-primary">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
